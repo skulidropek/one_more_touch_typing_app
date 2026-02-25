@@ -8,8 +8,12 @@ interface ButtonTheme {
 	buttons: string;
 }
 
-// @ts-ignore
-const StaticKeyboard = ({activeKeys, shiftActive}) => {
+interface StaticKeyboardProps {
+	activeKeys: string[];
+	shiftActive: boolean;
+}
+
+const StaticKeyboard = ({activeKeys, shiftActive}: StaticKeyboardProps) => {
 	// Добавляем пробел в activeKeys, если текущий символ - пробел
 	const processedActiveKeys = activeKeys.includes(' ') 
 		? [...activeKeys, '{space}'] 

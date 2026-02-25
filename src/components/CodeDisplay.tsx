@@ -17,15 +17,13 @@ const CodeDisplay: React.FC<CodeDisplayProps> = ({ codeText, highlights }) => {
 		
 		// Function to render the text with highlights
 	const renderTextWithHighlights = () => {
-		let elements = [];
+		const elements: React.ReactNode[] = [];
 		let lastIndex = 0;
 		
-		highlights.sort((a, b) => a.index - b.index).forEach((highlight, i) => {
+		[...highlights].sort((a, b) => a.index - b.index).forEach((highlight, i) => {
 			const { index, style } = highlight;
 			const before = codeText.substring(lastIndex, index);
-			const character = codeText[index];
-			// @ts-ignore
-			const after = codeText.substring(index + 1);
+			const character = codeText[index] ?? '';
 			let cssStyle = {};
 			
 			switch (style) {

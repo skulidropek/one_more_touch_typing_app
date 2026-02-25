@@ -1,4 +1,4 @@
-export const fingerGroups = {
+export const fingerGroups: Record<string, string> = {
 	"1 q a z ` Q A Z !": "left pinky",
 	"2 w s x W S X @": "left ring",
 	"3 e d c E D C": "left middle",
@@ -26,7 +26,6 @@ export function getFingerGroup(character: string) {
 	} else {
 		for (const keys in fingerGroups) {
 			if (keys.includes(character)) {
-				// @ts-ignore
 				return fingerGroups[keys];
 			}
 		}

@@ -18,6 +18,13 @@ interface Highlight {
 	style: HighlightStyle;
 }
 
+const SPECIAL_SYMBOL_HANDS: Record<string, HandProps[]> = {
+	'=': [
+		{ type: 'right', highlightedFingers: ['pinky' as Finger] },
+		{ type: 'left', highlightedFingers: ['pinky' as Finger] }
+	]
+};
+
 export const App: React.FC = () => {
 	const [currentCode, setCurrentCode] = useState(codeSnippets.twoSum);
 	const [currentIndex, setCurrentIndex] = useState(0);
@@ -27,24 +34,6 @@ export const App: React.FC = () => {
 	]);
 	const [timer, setTimer] = useState(0);
 	const [isTimerActive, setIsTimerActive] = useState(false);
-
-	const handleKeyPress = useCallback((event: KeyboardEvent) => {
-		if (event.key === ' ') {
-			event.preventDefault();
-		}
-
-		if (!isTimerActive && event.key.length === 1 && event.key !== 'Shift') {
-			setIsTimerActive(true);
-		}
-
-		if (!event.shiftKey || (event.shiftKey && event.key !== 'Shift')) {
-			if (event.key === 'Backspace') {
-				handleBackspace();
-			} else {
-				handleCorrectKeyPress(event.key);
-			}
-		}
-	}, [currentIndex, currentCode, highlights, isTimerActive]);
 
 	const handleBackspace = useCallback(() => {
 		if (currentIndex === 0 && highlights.length === 1) return;
@@ -74,27 +63,28 @@ export const App: React.FC = () => {
 		]);
 	}, [currentIndex, currentCode]);
 
+	const handleKeyPress = useCallback((event: KeyboardEvent) => {
+		if (event.key === ' ') {
+			event.preventDefault();
+		}
+
+		if (!isTimerActive && event.key.length === 1 && event.key !== 'Shift') {
+			setIsTimerActive(true);
+		}
+
+		if (!event.shiftKey || (event.shiftKey && event.key !== 'Shift')) {
+			if (event.key === 'Backspace') {
+				handleBackspace();
+			} else {
+				handleCorrectKeyPress(event.key);
+			}
+		}
+	}, [handleBackspace, handleCorrectKeyPress, isTimerActive]);
+
 	useEffect(() => {
 		window.addEventListener('keydown', handleKeyPress);
 		return () => window.removeEventListener('keydown', handleKeyPress);
 	}, [handleKeyPress]);
-
-	useEffect(() => {
-		let interval: number | undefined;
-		if (isTimerActive) {
-			interval = setInterval(() => setTimer(prev => prev + 1), 1000);
-		} else if (!isTimerActive && timer !== 0) {
-			clearInterval(interval);
-		}
-		return () => { if (interval) clearInterval(interval); };
-	}, [isTimerActive]);
-
-	const handleSelectionChange = useCallback((event: React.ChangeEvent<HTMLSelectElement>) => {
-		const selectedSnippet = event.target.value as keyof typeof codeSnippets;
-		setCurrentCode(codeSnippets[selectedSnippet]);
-		resetState();
-		event.target.blur();
-	}, []);
 
 	const resetState = useCallback(() => {
 		setCurrentIndex(0);
@@ -104,6 +94,22 @@ export const App: React.FC = () => {
 		setIsTimerActive(false);
 	}, []);
 
+	useEffect(() => {
+		if (!isTimerActive) {
+			return;
+		}
+
+		const interval = window.setInterval(() => setTimer(prev => prev + 1), 1000);
+		return () => window.clearInterval(interval);
+	}, [isTimerActive]);
+
+	const handleSelectionChange = useCallback((event: React.ChangeEvent<HTMLSelectElement>) => {
+		const selectedSnippet = event.target.value as keyof typeof codeSnippets;
+		setCurrentCode(codeSnippets[selectedSnippet]);
+		resetState();
+		event.target.blur();
+	}, [resetState]);
+
 	const currentChar = currentCode[currentIndex];
 	const [handType, finger] = getFingerGroup(currentChar).split(" ") as ['left' | 'right', string];
 	
@@ -112,17 +118,10 @@ export const App: React.FC = () => {
 	const [prevHandType] = prevChar ? getFingerGroup(prevChar).split(" ") as ['left' | 'right', string] : ['left'];
 	const oppositeHandType: 'left' | 'right' = prevHandType === 'left' ? 'right' : 'left';
 	
-	const specialSymbolHands: Record<string, HandProps[]> = {
-		'=': [
-			{ type: 'right', highlightedFingers: ['pinky' as Finger] },
-			{ type: 'left', highlightedFingers: ['pinky' as Finger] }
-		]
-	};
-
 	const hands: HandProps[] = useMemo(() => {
 		// Проверяем специальные символы
-		if (specialSymbolHands[currentChar]) {
-			return specialSymbolHands[currentChar];
+		if (SPECIAL_SYMBOL_HANDS[currentChar]) {
+			return SPECIAL_SYMBOL_HANDS[currentChar];
 		}
 
 		// Для пробела используем противоположную руку от предыдущего символа
